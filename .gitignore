@@ -38,3 +38,8 @@ dist/
 *.tar.gz
 *.tgz
 *.zip
+
+# Tree-sitter generated files
+src/parser.c
+src/*.json
+src/tree_sitter/*
