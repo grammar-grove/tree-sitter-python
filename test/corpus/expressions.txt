@@ -7,12 +7,11 @@ Identifiers with Greek letters
 --------------------------------------------------------------------------------
 
 (module
-  (expression_statement
-    (assignment
+  (assignment
+    left: (identifier)
+    right: (binary_operator
       left: (identifier)
-      right: (binary_operator
-        left: (identifier)
-        right: (identifier)))))
+      right: (identifier))))
 
 ================================================================================
 Subscript expressions
@@ -343,14 +342,12 @@ print async, await
 --------------------------------------------------------------------------------
 
 (module
-  (expression_statement
-    (assignment
-      (identifier)
-      (integer)))
-  (expression_statement
-    (assignment
-      (identifier)
-      (integer)))
+  (assignment
+    (identifier)
+    (integer))
+  (assignment
+    (identifier)
+    (integer))
   (print_statement
     (identifier)
     (identifier)))
@@ -644,52 +641,46 @@ a, *b.c = d
 --------------------------------------------------------------------------------
 
 (module
-  (expression_statement
+  (assignment
+    (identifier)
+    (integer))
+  (assignment
+    (pattern_list
+      (identifier)
+      (identifier))
+    (expression_list
+      (integer)
+      (integer)))
+  (assignment
+    (pattern_list
+      (identifier)
+      (list_splat_pattern
+        (identifier)))
+    (expression_list
+      (integer)
+      (integer)
+      (integer)))
+  (assignment
+    (pattern_list
+      (identifier))
+    (expression_list
+      (integer)
+      (integer)))
+  (assignment
+    (subscript
+      (identifier)
+      (identifier))
     (assignment
       (identifier)
-      (integer)))
-  (expression_statement
-    (assignment
-      (pattern_list
-        (identifier)
-        (identifier))
-      (expression_list
-        (integer)
-        (integer))))
-  (expression_statement
-    (assignment
-      (pattern_list
-        (identifier)
-        (list_splat_pattern
-          (identifier)))
-      (expression_list
-        (integer)
-        (integer)
-        (integer))))
-  (expression_statement
-    (assignment
-      (pattern_list
-        (identifier))
-      (expression_list
-        (integer)
-        (integer))))
-  (expression_statement
-    (assignment
-      (subscript
-        (identifier)
-        (identifier))
-      (assignment
-        (identifier)
-        (identifier))))
-  (expression_statement
-    (assignment
-      (pattern_list
-        (identifier)
-        (list_splat_pattern
-          (attribute
-            (identifier)
-            (identifier))))
-      (identifier))))
+      (identifier)))
+  (assignment
+    (pattern_list
+      (identifier)
+      (list_splat_pattern
+        (attribute
+          (identifier)
+          (identifier))))
+    (identifier)))
 
 ================================================================================
 Assignments with type annotations
@@ -700,16 +691,15 @@ tail_leaves: List[Leaf] = []
 --------------------------------------------------------------------------------
 
 (module
-  (expression_statement
-    (assignment
-      (identifier)
-      (type
-        (generic_type
-          (identifier)
-          (type_parameter
-            (type
-              (identifier)))))
-      (list))))
+  (assignment
+    (identifier)
+    (type
+      (generic_type
+        (identifier)
+        (type_parameter
+          (type
+            (identifier)))))
+    (list)))
 
 ================================================================================
 Augmented assignments
@@ -828,16 +818,15 @@ foo(x := 3, cat='vector')
                 (identifier)
                 (argument_list
                   (identifier)))))))))
-  (expression_statement
-    (assignment
-      (identifier)
-      (parenthesized_expression
-        (named_expression
+  (assignment
+    (identifier)
+    (parenthesized_expression
+      (named_expression
+        (identifier)
+        (call
           (identifier)
-          (call
-            (identifier)
-            (argument_list
-              (identifier)))))))
+          (argument_list
+            (identifier))))))
   (function_definition
     (identifier)
     (parameters
@@ -912,11 +901,10 @@ def example():
       (expression_statement
         (yield
           (integer)))
-      (expression_statement
-        (assignment
-          (identifier)
-          (yield
-            (integer))))
+      (assignment
+        (identifier)
+        (yield
+          (integer)))
       (expression_statement
         (yield
           (identifier)))
@@ -1057,13 +1045,12 @@ slice(1,1,1) if a else d
 --------------------------------------------------------------------------------
 
 (module
-  (expression_statement
-    (assignment
+  (assignment
+    (identifier)
+    (conditional_expression
       (identifier)
-      (conditional_expression
-        (identifier)
-        (identifier)
-        (identifier))))
+      (identifier)
+      (identifier)))
   (expression_statement
     (conditional_expression
       (call
@@ -1139,11 +1126,10 @@ def a():
           (argument_list
             (integer)
             (integer))))
-      (expression_statement
-        (assignment
-          (identifier)
-          (list
-            (integer)))))))
+      (assignment
+        (identifier)
+        (list
+          (integer))))))
 
 ================================================================================
 Splat Inside of Expression List
@@ -1155,28 +1141,26 @@ w, x, y, z = 0, *a, c
 --------------------------------------------------------------------------------
 
 (module
-  (expression_statement
-    (assignment
-      (pattern_list
-        (identifier)
-        (identifier))
-      (expression_list
-        (list
-          (integer)
-          (integer))
-        (integer))))
-  (expression_statement
-    (assignment
-      (pattern_list
-        (identifier)
-        (identifier)
-        (identifier)
-        (identifier))
-      (expression_list
+  (assignment
+    (pattern_list
+      (identifier)
+      (identifier))
+    (expression_list
+      (list
         (integer)
-        (list_splat
-          (identifier))
-        (identifier)))))
+        (integer))
+      (integer)))
+  (assignment
+    (pattern_list
+      (identifier)
+      (identifier)
+      (identifier)
+      (identifier))
+    (expression_list
+      (integer)
+      (list_splat
+        (identifier))
+      (identifier))))
 
 ================================================================================
 A function called match
@@ -1205,26 +1189,24 @@ y: type[int] = int
 --------------------------------------------------------------------------------
 
 (module
-  (expression_statement
-    (assignment
-      (identifier)
-      (type
-        (union_type
+  (assignment
+    (identifier)
+    (type
+      (union_type
+        (type
+          (generic_type
+            (identifier)
+            (type_parameter
+              (type
+                (identifier)))))
+        (type
+          (identifier)))))
+  (assignment
+    (identifier)
+    (type
+      (generic_type
+        (identifier)
+        (type_parameter
           (type
-            (generic_type
-              (identifier)
-              (type_parameter
-                (type
-                  (identifier)))))
-          (type
-            (identifier))))))
-  (expression_statement
-    (assignment
-      (identifier)
-      (type
-        (generic_type
-          (identifier)
-          (type_parameter
-            (type
-              (identifier)))))
-      (identifier))))
+            (identifier)))))
+    (identifier)))

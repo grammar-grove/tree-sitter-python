@@ -1330,13 +1330,12 @@ exec func in {}
       (string_end))
     (identifier)
     (identifier))
-  (expression_statement
-    (assignment
-      (identifier)
-      (string
-        (string_start)
-        (string_content)
-        (string_end))))
+  (assignment
+    (identifier)
+    (string
+      (string_start)
+      (string_content)
+      (string_end)))
   (exec_statement
     (identifier)
     (dictionary)))
