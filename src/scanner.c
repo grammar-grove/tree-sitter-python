@@ -29,6 +29,7 @@ typedef enum {
     Format = 1 << 4,
     Triple = 1 << 5,
     Bytes = 1 << 6,
+    Template = 1 << 7,
 } Flags;
 
 typedef struct {
@@ -44,6 +45,8 @@ static inline bool is_raw(Delimiter *delimiter) { return delimiter->flags & Raw;
 static inline bool is_triple(Delimiter *delimiter) { return delimiter->flags & Triple; }
 
 static inline bool is_bytes(Delimiter *delimiter) { return delimiter->flags & Bytes; }
+
+static inline bool is_template(Delimiter *delimiter) { return delimiter->flags & Template; }
 
 static inline int32_t end_character(Delimiter *delimiter) {
     if (delimiter->flags & SingleQuote) {
@@ -66,6 +69,8 @@ static inline void set_triple(Delimiter *delimiter) { delimiter->flags |= Triple
 
 static inline void set_bytes(Delimiter *delimiter) { delimiter->flags |= Bytes; }
 
+static inline void set_template(Delimiter *delimiter) { delimiter->flags |= (Template | Format); }
+
 static inline void set_end_character(Delimiter *delimiter, int32_t character) {
     switch (character) {
         case '\'':
@@ -85,7 +90,7 @@ static inline void set_end_character(Delimiter *delimiter, int32_t character) {
 typedef struct {
     Array(uint16_t) indents;
     Array(Delimiter) delimiters;
-    bool inside_f_string;
+    bool inside_interpolated_string;
 } Scanner;
 
 static inline void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
@@ -102,7 +107,7 @@ bool tree_sitter_python_orchard_external_scanner_scan(void *payload, TSLexer *le
     if (valid_symbols[ESCAPE_INTERPOLATION] && scanner->delimiters.size > 0 &&
         (lexer->lookahead == '{' || lexer->lookahead == '}') && !error_recovery_mode) {
         Delimiter *delimiter = array_back(&scanner->delimiters);
-        if (is_format(delimiter)) {
+        if (is_format(delimiter) || is_template(delimiter)) {
             lexer->mark_end(lexer);
             bool is_left_brace = lexer->lookahead == '{';
             advance(lexer);
@@ -122,7 +127,7 @@ bool tree_sitter_python_orchard_external_scanner_scan(void *payload, TSLexer *le
         int32_t end_char = end_character(delimiter);
         bool has_content = advanced_once;
         while (lexer->lookahead) {
-            if ((advanced_once || lexer->lookahead == '{' || lexer->lookahead == '}') && is_format(delimiter)) {
+            if ((advanced_once || lexer->lookahead == '{' || lexer->lookahead == '}') && (is_format(delimiter) || is_template(delimiter))) {
                 lexer->mark_end(lexer);
                 lexer->result_symbol = STRING_CONTENT;
                 return has_content;
@@ -177,7 +182,7 @@ bool tree_sitter_python_orchard_external_scanner_scan(void *payload, TSLexer *le
                                 lexer->mark_end(lexer);
                                 array_pop(&scanner->delimiters);
                                 lexer->result_symbol = STRING_END;
-                                scanner->inside_f_string = false;
+                                scanner->inside_interpolated_string = false;
                             }
                             return true;
                         }
@@ -195,7 +200,7 @@ bool tree_sitter_python_orchard_external_scanner_scan(void *payload, TSLexer *le
                     advance(lexer);
                     array_pop(&scanner->delimiters);
                     lexer->result_symbol = STRING_END;
-                    scanner->inside_f_string = false;
+                    scanner->inside_interpolated_string = false;
                 }
                 lexer->mark_end(lexer);
                 return true;
@@ -280,7 +285,7 @@ bool tree_sitter_python_orchard_external_scanner_scan(void *payload, TSLexer *le
             if ((valid_symbols[DEDENT] ||
                  (!valid_symbols[NEWLINE] && !(valid_symbols[STRING_START] && next_tok_is_string_start) &&
                   !within_brackets)) &&
-                indent_length < current_indent_length && !scanner->inside_f_string &&
+                indent_length < current_indent_length && !scanner->inside_interpolated_string &&
 
                 // Wait to create a dedent token until we've consumed any
                 // comments
@@ -309,6 +314,8 @@ bool tree_sitter_python_orchard_external_scanner_scan(void *payload, TSLexer *le
                 set_raw(&delimiter);
             } else if (lexer->lookahead == 'b' || lexer->lookahead == 'B') {
                 set_bytes(&delimiter);
+            } else if (lexer->lookahead == 't' || lexer->lookahead == 'T') {
+                set_template(&delimiter);
             } else if (lexer->lookahead != 'u' && lexer->lookahead != 'U') {
                 break;
             }
@@ -349,7 +356,7 @@ bool tree_sitter_python_orchard_external_scanner_scan(void *payload, TSLexer *le
         if (end_character(&delimiter)) {
             array_push(&scanner->delimiters, delimiter);
             lexer->result_symbol = STRING_START;
-            scanner->inside_f_string = is_format(&delimiter);
+            scanner->inside_interpolated_string = is_format(&delimiter) || is_template(&delimiter);
             return true;
         }
         if (has_flags) {
@@ -365,7 +372,7 @@ unsigned tree_sitter_python_orchard_external_scanner_serialize(void *payload, ch
 
     size_t size = 0;
 
-    buffer[size++] = (char)scanner->inside_f_string;
+    buffer[size++] = (char)scanner->inside_interpolated_string;
 
     size_t delimiter_count = scanner->delimiters.size;
     if (delimiter_count > UINT8_MAX) {
@@ -398,7 +405,7 @@ void tree_sitter_python_orchard_external_scanner_deserialize(void *payload, cons
     if (length > 0) {
         size_t size = 0;
 
-        scanner->inside_f_string = (bool)buffer[size++];
+        scanner->inside_interpolated_string = (bool)buffer[size++];
 
         size_t delimiter_count = (uint8_t)buffer[size++];
         if (delimiter_count > 0) {
