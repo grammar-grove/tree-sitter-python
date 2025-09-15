@@ -60,6 +60,7 @@ module.exports = grammar({
   supertypes: $ => [
     $._simple_statement,
     $._compound_statement,
+    $.expression_statement,
     $.expression,
     $.primary_expression,
     $.pattern,
@@ -123,7 +124,6 @@ module.exports = grammar({
       $.import_from_statement,
       $.print_statement,
       $.assert_statement,
-      $.assignment,
       $.expression_statement,
       $.return_statement,
       $.delete_statement,
@@ -215,10 +215,14 @@ module.exports = grammar({
 
     expression_statement: $ => choice(
       $.expression,
-      seq(commaSep1($.expression), optional(',')),
+      $.tuple_expression,
+      $.assignment,
       $.augmented_assignment,
       $.yield,
     ),
+
+    tuple_expression:$ =>
+      seq($.expression, ',', optional(seq(commaSep1($.expression), optional(',')))),
 
     named_expression: $ => seq(
       field('name', $._named_expression_lhs),

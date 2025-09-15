@@ -33,18 +33,16 @@ match command.split():
                 (string_content)
                 (string_end)))))
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list
-                (string
-                  (string_start)
-                  (string_content)
-                  (string_end)))))
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list)))))
+          (call
+            (identifier)
+            (argument_list
+              (string
+                (string_start)
+                (string_content)
+                (string_end))))
+          (call
+            (identifier)
+            (argument_list))))
       (case_clause
         (case_pattern
           (list_pattern
@@ -54,12 +52,11 @@ match command.split():
                 (string_content)
                 (string_end)))))
         (block
-          (expression_statement
-            (call
-              (attribute
-                (identifier)
-                (identifier))
-              (argument_list)))))
+          (call
+            (attribute
+              (identifier)
+              (identifier))
+            (argument_list))))
       (case_clause
         (case_pattern
           (list_pattern
@@ -72,14 +69,13 @@ match command.split():
               (dotted_name
                 (identifier)))))
         (block
-          (expression_statement
-            (call
-              (attribute
-                (identifier)
-                (identifier))
-              (argument_list
-                (identifier)
-                (identifier))))))
+          (call
+            (attribute
+              (identifier)
+              (identifier))
+            (argument_list
+              (identifier)
+              (identifier)))))
       (case_clause
         (case_pattern
           (list_pattern
@@ -137,14 +133,13 @@ match command.split():
             (identifier)
             (identifier)
             (block
-              (expression_statement
-                (call
-                  (attribute
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier)
-                    (identifier)))))))))))
+              (call
+                (attribute
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)
+                  (identifier))))))))))
 
 ================================================================================
 Adding a wild card
@@ -178,8 +173,7 @@ match command.split():
                 (string_content)
                 (string_end)))))
         (block
-          (expression_statement
-            (ellipsis))
+          (ellipsis)
           (comment)))
       (case_clause
         (case_pattern
@@ -210,17 +204,16 @@ match command.split():
       (case_clause
         (case_pattern)
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list
-                (string
-                  (string_start)
-                  (string_content)
-                  (interpolation
-                    (identifier)
-                    (type_conversion))
-                  (string_end))))))))))
+          (call
+            (identifier)
+            (argument_list
+              (string
+                (string_start)
+                (string_content)
+                (interpolation
+                  (identifier)
+                  (type_conversion))
+                (string_end)))))))))
 
 ================================================================================
 Or patterns
@@ -819,12 +812,11 @@ match event.get():
                     (dotted_name
                       (identifier))))))))
         (block
-          (expression_statement
-            (call
+          (call
+            (identifier)
+            (argument_list
               (identifier)
-              (argument_list
-                (identifier)
-                (identifier))))))
+              (identifier)))))
       (case_clause
         (case_pattern
           (union_pattern
@@ -842,12 +834,11 @@ match event.get():
               (dotted_name
                 (identifier)))))
         (block
-          (expression_statement
-            (call
-              (attribute
-                (identifier)
-                (identifier))
-              (argument_list)))))
+          (call
+            (attribute
+              (identifier)
+              (identifier))
+            (argument_list))))
       (case_clause
         (case_pattern
           (class_pattern
@@ -861,14 +852,12 @@ match event.get():
                   (string_content)
                   (string_end))))))
         (block
-          (expression_statement
-            (call
-              (attribute
-                (identifier)
-                (identifier))
-              (argument_list)))
-          (expression_statement
-            (ellipsis))))
+          (call
+            (attribute
+              (identifier)
+              (identifier))
+            (argument_list))
+          (ellipsis)))
       (case_clause
         (case_pattern
           (class_pattern
@@ -925,12 +914,11 @@ match event.get():
                   (dotted_name
                     (identifier)))))))
         (block
-          (expression_statement
-            (call
+          (call
+            (identifier)
+            (argument_list
               (identifier)
-              (argument_list
-                (identifier)
-                (identifier)))))))))
+              (identifier))))))))
 
 ================================================================================
 Constants and enums
@@ -973,12 +961,11 @@ match event.get():
                   (identifier))))))
         (comment)
         (block
-          (expression_statement
-            (call
+          (call
+            (identifier)
+            (argument_list
               (identifier)
-              (argument_list
-                (identifier)
-                (identifier))))))
+              (identifier)))))
       (case_clause
         (case_pattern
           (class_pattern
@@ -1033,20 +1020,18 @@ for action in actions:
                   (dotted_name
                     (identifier)))))
             (block
-              (expression_statement
-                (call
-                  (attribute
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier))))
-              (expression_statement
-                (call
-                  (attribute
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier))))))
+              (call
+                (attribute
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)))
+              (call
+                (attribute
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)))))
           (case_clause
             (case_pattern
               (dict_pattern
@@ -1058,13 +1043,12 @@ for action in actions:
                   (dotted_name
                     (identifier)))))
             (block
-              (expression_statement
-                (call
-                  (attribute
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier))))))
+              (call
+                (attribute
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)))))
           (case_clause
             (case_pattern
               (dict_pattern
@@ -1085,13 +1069,12 @@ for action in actions:
                     (string_content)
                     (string_end)))))
             (block
-              (expression_statement
-                (call
-                  (attribute
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier))))))
+              (call
+                (attribute
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)))))
           (case_clause
             (case_pattern
               (dict_pattern
@@ -1102,10 +1085,9 @@ for action in actions:
                   (dotted_name
                     (identifier)))))
             (block
-              (expression_statement
-                (call
-                  (identifier)
-                  (argument_list)))))
+              (call
+                (identifier)
+                (argument_list))))
           (case_clause
             (case_pattern
               (dict_pattern
@@ -1120,14 +1102,13 @@ for action in actions:
                   (string_end))
                 (case_pattern)))
             (block
-              (expression_statement
-                (call
-                  (identifier)
-                  (argument_list
-                    (string
-                      (string_start)
-                      (string_content)
-                      (string_end))))))))))))
+              (call
+                (identifier)
+                (argument_list
+                  (string
+                    (string_start)
+                    (string_content)
+                    (string_end)))))))))))
 
 ================================================================================
 Builtin classes
@@ -1181,20 +1162,18 @@ for action in actions:
                       (dotted_name
                         (identifier)))))))
             (block
-              (expression_statement
-                (call
-                  (attribute
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier))))
-              (expression_statement
-                (call
-                  (attribute
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier))))))
+              (call
+                (attribute
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)))
+              (call
+                (attribute
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)))))
           (case_clause
             (case_pattern
               (dict_pattern
@@ -1210,13 +1189,12 @@ for action in actions:
                       (dotted_name
                         (identifier)))))))
             (block
-              (expression_statement
-                (call
-                  (attribute
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier))))))
+              (call
+                (attribute
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)))))
           (case_clause
             (case_pattern
               (dict_pattern
@@ -1241,13 +1219,12 @@ for action in actions:
                     (string_content)
                     (string_end)))))
             (block
-              (expression_statement
-                (call
-                  (attribute
-                    (identifier)
-                    (identifier))
-                  (argument_list
-                    (identifier))))))
+              (call
+                (attribute
+                  (identifier)
+                  (identifier))
+                (argument_list
+                  (identifier)))))
           (case_clause
             (case_pattern
               (dict_pattern
@@ -1262,14 +1239,13 @@ for action in actions:
                   (string_end))
                 (case_pattern)))
             (block
-              (expression_statement
-                (call
-                  (identifier)
-                  (argument_list
-                    (string
-                      (string_start)
-                      (string_content)
-                      (string_end))))))))))))
+              (call
+                (identifier)
+                (argument_list
+                  (string
+                    (string_start)
+                    (string_content)
+                    (string_end)))))))))))
 
 ================================================================================
 Complex case patterns on classes
@@ -1306,10 +1282,9 @@ match x:
               (identifier))))
         (comment)
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list)))))
+          (call
+            (identifier)
+            (argument_list))))
       (case_clause
         (case_pattern
           (class_pattern
@@ -1318,10 +1293,9 @@ match x:
               (identifier))))
         (comment)
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list)))))
+          (call
+            (identifier)
+            (argument_list))))
       (case_clause
         (case_pattern
           (class_pattern
@@ -1335,10 +1309,9 @@ match x:
               (integer))))
         (comment)
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list)))))
+          (call
+            (identifier)
+            (argument_list))))
       (case_clause
         (case_pattern
           (class_pattern
@@ -1358,10 +1331,9 @@ match x:
                 (integer)))))
         (comment)
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list)))))
+          (call
+            (identifier)
+            (argument_list))))
       (case_clause
         (case_pattern
           (class_pattern
@@ -1383,10 +1355,9 @@ match x:
                 (integer)))))
         (comment)
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list)))))
+          (call
+            (identifier)
+            (argument_list))))
       (case_clause
         (case_pattern
           (class_pattern
@@ -1400,10 +1371,9 @@ match x:
               (integer))))
         (comment)
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list)))))
+          (call
+            (identifier)
+            (argument_list))))
       (case_clause
         (case_pattern
           (class_pattern
@@ -1423,10 +1393,9 @@ match x:
                 (integer)))))
         (comment)
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list)))))
+          (call
+            (identifier)
+            (argument_list))))
       (case_clause
         (case_pattern
           (class_pattern
@@ -1448,10 +1417,9 @@ match x:
                 (integer)))))
         (comment)
         (block
-          (expression_statement
-            (call
-              (identifier)
-              (argument_list))))))))
+          (call
+            (identifier)
+            (argument_list)))))))
 
 ================================================================================
 Complex case patterns on complex numbers
