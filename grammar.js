@@ -214,6 +214,7 @@ module.exports = grammar({
     ),
 
     expression_statement: $ => choice(
+      prec(1, alias($.string, $.docstring)),
       $.expression,
       $.tuple_expression,
       $.assignment,

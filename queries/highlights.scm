@@ -50,6 +50,7 @@
 
 (comment) @comment
 (string) @string
+(docstring) @string
 (escape_sequence) @escape
 
 (interpolation

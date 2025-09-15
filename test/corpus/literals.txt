@@ -106,51 +106,51 @@ f'\N{GREEK CAPITAL LETTER DELTA}'
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence)
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence)
@@ -168,11 +168,11 @@ f'\N{GREEK CAPITAL LETTER DELTA}'
       (escape_sequence)
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
@@ -200,36 +200,36 @@ fg"'
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
     (string_end))
   (comment)
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
   (comment)
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
       (integer))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end)))
@@ -290,7 +290,7 @@ def test(self):
 
 (module
   (comment)
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -306,27 +306,27 @@ def test(self):
             (string_end)))))
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
       (identifier))
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
       (identifier))
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_interpolation)
       (escape_interpolation))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -334,20 +334,20 @@ def test(self):
     (string_content
       (escape_interpolation))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_interpolation))
     (interpolation
       (identifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_interpolation)
       (escape_interpolation))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_interpolation))
@@ -356,19 +356,19 @@ def test(self):
     (string_content
       (escape_interpolation))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (expression_list
         (identifier)))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (yield
         (identifier)))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (expression_list
@@ -431,7 +431,7 @@ f"{value:{width + padding!r}.{precision}}"
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -442,7 +442,7 @@ f"{value:{width + padding!r}.{precision}}"
       (identifier)
       (format_specifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier)
@@ -456,24 +456,24 @@ f"{value:{width + padding!r}.{precision}}"
             (identifier)
             (identifier)))))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier)
       (format_specifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier)
       (format_specifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier)
@@ -496,7 +496,7 @@ Unicode escape sequences
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence)
@@ -585,31 +585,31 @@ and another escaped newline\n\
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence)

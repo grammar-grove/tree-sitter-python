@@ -7,7 +7,7 @@ t"Hello, {name}!"
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -24,7 +24,7 @@ t"Price: {price:.2f}"
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -41,7 +41,7 @@ tr"Path: {path}\n"
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -61,7 +61,7 @@ with {variable}
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -78,7 +78,7 @@ t"Hello {first_name} {last_name}!"
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -98,7 +98,7 @@ t"Result: {a + b}"
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -116,7 +116,7 @@ t"Use {{braces}} to escape"
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_interpolation)
@@ -132,7 +132,7 @@ t"a {b:2} {c:34.5}"
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
