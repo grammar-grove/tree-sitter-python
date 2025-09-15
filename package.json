@@ -1,8 +1,8 @@
 {
-  "name": "tree-sitter-python",
+  "name": "tree-sitter-python-orchard",
   "version": "0.2.0",
-  "description": "Python grammar for tree-sitter",
-  "repository": "https://github.com/tree-sitter/tree-sitter-python",
+  "description": "Parser for Python files",
+  "repository": "https://codeberg.org/grammar-orchard/tree-siter-python-orchard",
   "license": "MIT",
   "author": {
     "name": "Max Brunsfeld",
@@ -14,7 +14,7 @@
     "incremental",
     "parsing",
     "tree-sitter",
-    "python"
+    "python_orchard"
   ],
   "files": [
     "grammar.js",
@@ -27,12 +27,13 @@
     "*.wasm"
   ],
   "dependencies": {
-    "node-addon-api": "^8.3.1",
+    "node-addon-api": "^8.5.0",
     "node-gyp-build": "^4.8.4"
   },
   "devDependencies": {
     "prebuildify": "^6.0.1",
-    "tree-sitter-cli": "^0.25.8"
+    "tree-sitter": "^0.22.4",
+    "tree-sitter-cli": "^0.25.9"
   },
   "peerDependencies": {
     "tree-sitter": "^0.22.4"

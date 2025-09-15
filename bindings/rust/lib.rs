@@ -5,11 +5,10 @@
 //!
 //! ```
 //! let code = r#"
-//! import sys
-//! print('hello world!')
+//! print('hello world')
 //! "#;
 //! let mut parser = tree_sitter::Parser::new();
-//! let language = tree_sitter_python::LANGUAGE;
+//! let language = tree_sitter_python_orchard::LANGUAGE;
 //! parser
 //!     .set_language(&language.into())
 //!     .expect("Error loading Python parser");
@@ -17,17 +16,17 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! [`Parser`]: https://docs.rs/tree-sitter/0.25.8/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/tree-sitter/0.25.9/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 
 use tree_sitter_language::LanguageFn;
 
 extern "C" {
-    fn tree_sitter_python() -> *const ();
+    fn tree_sitter_python_orchard() -> *const ();
 }
 
 /// The tree-sitter [`LanguageFn`] for this grammar.
-pub const LANGUAGE: LanguageFn = unsafe { LanguageFn::from_raw(tree_sitter_python) };
+pub const LANGUAGE: LanguageFn = unsafe { LanguageFn::from_raw(tree_sitter_python_orchard) };
 
 /// The content of the [`node-types.json`] file for this grammar.
 ///

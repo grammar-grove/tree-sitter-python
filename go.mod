@@ -1,4 +1,4 @@
-module github.com/tree-sitter/tree-sitter-python
+module codeberg.org/grammar-orchard/tree-siter-python-orchard
 
 go 1.22
 
