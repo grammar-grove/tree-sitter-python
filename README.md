@@ -1,7 +1,7 @@
 # tree-sitter-python-orchard
 
 [![crates][crates]](https://crates.io/crates/tree-sitter-python-orchard)
-[pypi]: https://img.shields.io/pypi/v/tree-sitter-python-orchard?logo=pypi&logoColor=ffd242
+[![pypi][pypi]](https://pypi.org/project/tree-sitter-python-orchard)
 
 Python grammar for Tree-sitter, forked from https://github.com/tree-sitter/tree-sitter-python
 
