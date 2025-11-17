@@ -4,7 +4,7 @@ endif
 
 LANGUAGE_NAME := tree-sitter-python-orchard
 HOMEPAGE_URL := https://codeberg.org/grammar-orchard/tree-sitter-python-orchard
-VERSION := 0.4.1
+VERSION := 0.4.2
 
 # repository
 SRC_DIR := src

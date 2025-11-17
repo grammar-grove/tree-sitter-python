@@ -1,6 +1,6 @@
 {
   "name": "tree-sitter-python-orchard",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Parser for Python files",
   "repository": "https://codeberg.org/grammar-orchard/tree-sitter-python-orchard",
   "license": "MIT",
