@@ -2,7 +2,7 @@
   "name": "tree-sitter-python-orchard",
   "version": "0.4.1",
   "description": "Parser for Python files",
-  "repository": "https://codeberg.org/grammar-orchard/tree-siter-python-orchard",
+  "repository": "https://codeberg.org/grammar-orchard/tree-sitter-python-orchard",
   "license": "MIT",
   "author": {
     "name": "Max Brunsfeld",

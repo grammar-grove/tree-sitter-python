@@ -3,7 +3,7 @@ $(error Windows is not supported)
 endif
 
 LANGUAGE_NAME := tree-sitter-python-orchard
-HOMEPAGE_URL := https://codeberg.org/grammar-orchard/tree-siter-python-orchard
+HOMEPAGE_URL := https://codeberg.org/grammar-orchard/tree-sitter-python-orchard
 VERSION := 0.4.1
 
 # repository
