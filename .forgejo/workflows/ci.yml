@@ -60,6 +60,8 @@ jobs:
             !examples/cpython/Lib/annotationlib.py
             !examples/cpython/Lib/string/templatelib.py
             !examples/cpython/Lib/test/test_grammar.py
+            !examples/cpython/Lib/re/_casefix.py
+            !examples/cpython/Lib/test/test_re.py
           invalid-files: |
             examples/cpython/Lib/test/tokenizedata/badsyntax_3131.py
 
