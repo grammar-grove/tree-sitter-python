@@ -36,7 +36,7 @@ const PREC = {
 
 const SEMICOLON = ';';
 
-module.exports = grammar({
+export default grammar({
   name: 'python_orchard',
 
   extras: $ => [
