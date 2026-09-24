@@ -34,6 +34,5 @@ jobs:
         !examples/cpython/Lib/annotationlib.py
         !examples/cpython/Lib/string/templatelib.py
         !examples/cpython/Lib/test/test_grammar.py
-      ignored_files: |
-        examples/cpython/Lib/test/tokenizedata/badsyntax_3131.py
-
+        !examples/cpython/Lib/test/tokenizedata/badsyntax_3131.py
+        
