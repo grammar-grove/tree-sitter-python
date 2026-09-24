@@ -7,61 +7,33 @@ on:
       - main
 
 jobs:
-  test:
-    runs-on: ubuntu-with-rust-1.91
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Cache build dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/bin/
-            ~/.cargo/registry/index/
-            ~/.cargo/registry/cache/
-            ~/.cargo/git/db/
-            target/
-          key: "${{runner.os}} Rust ${{steps.rust-toolchain.outputs.cachekey}} lock ${{ hashFiles('**/Cargo.lock') }}"
-
-      - name: Set up tree-sitter
-        run: |
-          if [ ! -e /usr/bin/tree-sitter ]; then
-            cargo binstall tree-sitter-cli --version 0.26.12 -y
-          fi
-      - name: Generate the bindings
-        run: tree-sitter init
-      - name: Generate the parser
-        run: tree-sitter generate --abi 14
-      - name: Run tests
-        run: tree-sitter test
-      - name: Set up examples
-        run: |-
-          wget https://github.com/python/cpython/archive/refs/tags/v3.13.7.tar.gz -O cpython.tar.gz --quiet
-          tar -zxf cpython.tar.gz
-          mv cpython-3.13.7 examples/cpython
-          wget https://github.com/numpy/numpy/archive/refs/tags/v2.3.2.tar.gz -O numpy.tar.gz --quiet
-          tar -zxf numpy.tar.gz
-          mv numpy-2.3.2 examples/numpy
-          wget https://github.com/django/django/archive/refs/tags/5.2.6.tar.gz -O django.tar.gz --quiet
-          tar -zxf django.tar.gz
-          mv django-5.2.6 examples/django
-          wget https://github.com/pallets/flask/archive/refs/tags/3.1.2.tar.gz -O flask.tar.gz --quiet
-          tar -zxf flask.tar.gz
-          mv flask-3.1.2 examples/flask
-      - name: Check that the examples parse
-        uses: https://github.com/tree-sitter/parse-action@v3
-        with:
-          files: |
-            examples/**/*.py
-            !examples/cpython/Lib/test/test_annotationlib.py
-            !examples/cpython/Lib/test/test_type_params.py
-            !examples/cpython/Lib/test/test_compile.py
-            !examples/cpython/Tools/build/generate_re_casefix.py
-            !examples/cpython/Lib/test/test_annotationlib.py
-            !examples/cpython/Lib/test/test_type_params.py
-            !examples/cpython/Lib/annotationlib.py
-            !examples/cpython/Lib/string/templatelib.py
-            !examples/cpython/Lib/test/test_grammar.py
-          invalid-files: |
-            examples/cpython/Lib/test/tokenizedata/badsyntax_3131.py
+  test_grammar:
+    uses: grammar-orchard/.profile/.forgejo/workflows/ci.yml@main
+    with:
+      fetch_examples: |-
+        wget https://github.com/python/cpython/archive/refs/tags/v3.13.7.tar.gz -O cpython.tar.gz --quiet
+        tar -zxf cpython.tar.gz
+        mv cpython-3.13.7 examples/cpython
+        wget https://github.com/numpy/numpy/archive/refs/tags/v2.3.2.tar.gz -O numpy.tar.gz --quiet
+        tar -zxf numpy.tar.gz
+        mv numpy-2.3.2 examples/numpy
+        wget https://github.com/django/django/archive/refs/tags/5.2.6.tar.gz -O django.tar.gz --quiet
+        tar -zxf django.tar.gz
+        mv django-5.2.6 examples/django
+        wget https://github.com/pallets/flask/archive/refs/tags/3.1.2.tar.gz -O flask.tar.gz --quiet
+        tar -zxf flask.tar.gz
+        mv flask-3.1.2 examples/flask
+      parse_files: |
+        examples/**/*.py
+        !examples/cpython/Lib/test/test_annotationlib.py
+        !examples/cpython/Lib/test/test_type_params.py
+        !examples/cpython/Lib/test/test_compile.py
+        !examples/cpython/Tools/build/generate_re_casefix.py
+        !examples/cpython/Lib/test/test_annotationlib.py
+        !examples/cpython/Lib/test/test_type_params.py
+        !examples/cpython/Lib/annotationlib.py
+        !examples/cpython/Lib/string/templatelib.py
+        !examples/cpython/Lib/test/test_grammar.py
+      ignored_files: |
+        examples/cpython/Lib/test/tokenizedata/badsyntax_3131.py
 
