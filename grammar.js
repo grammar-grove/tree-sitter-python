@@ -138,6 +138,7 @@ export default grammar({
     ),
 
     import_statement: $ => seq(
+      optional('lazy'),
       'import',
       $._import_list,
     ),
@@ -160,6 +161,7 @@ export default grammar({
     ),
 
     import_from_statement: $ => seq(
+      optional('lazy'),
       'from',
       field('module_name', choice(
         $.relative_import,

@@ -5,6 +5,7 @@ Import statements
 import a, b
 import b.c as d
 import a.b.c
+lazy import a, b
 
 --------------------------------------------------------------------------------
 
@@ -24,6 +25,11 @@ import a.b.c
     (dotted_name
       (identifier)
       (identifier)
+      (identifier)))
+  (import_statement
+    (dotted_name
+      (identifier))
+    (dotted_name
       (identifier))))
 
 ================================================================================
@@ -38,6 +44,7 @@ from . import b
 from .. import b
 from .a import b
 from ..a import b
+lazy from a import b
 
 --------------------------------------------------------------------------------
 
@@ -86,6 +93,11 @@ from ..a import b
       (import_prefix)
       (dotted_name
         (identifier)))
+    (dotted_name
+      (identifier)))
+  (import_from_statement
+    (dotted_name
+      (identifier))
     (dotted_name
       (identifier))))
 
