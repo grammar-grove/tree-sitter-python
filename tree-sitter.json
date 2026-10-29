@@ -29,7 +29,8 @@
     ],
     "links": {
       "repository": "https://codeberg.org/grammar-orchard/tree-sitter-python-orchard",
-      "upstream": "https://github.com/tree-sitter/tree-sitter-python"
+      "upstream": "https://github.com/tree-sitter/tree-sitter-python",
+      "github_mirror": "https://github.com/grammar-orchard/tree-sitter-python-orchard"
     }
   },
   "bindings": {
