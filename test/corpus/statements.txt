@@ -6,6 +6,7 @@ import a, b
 import b.c as d
 import a.b.c
 lazy import a, b
+lazy = d
 
 --------------------------------------------------------------------------------
 
@@ -30,7 +31,10 @@ lazy import a, b
     (dotted_name
       (identifier))
     (dotted_name
-      (identifier))))
+      (identifier)))
+  (assignment
+    (identifier)
+    (identifier)))
 
 ================================================================================
 Import-from statements

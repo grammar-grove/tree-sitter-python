@@ -1187,6 +1187,7 @@ export default grammar({
           'exec',
           'async',
           'await',
+          'lazy',
         ),
         $.identifier,
       )),
