@@ -58,8 +58,6 @@ export default grammar({
   ],
 
   supertypes: $ => [
-    $._simple_statement,
-    $._compound_statement,
     $.expression_statement,
     $.expression,
     $.primary_expression,
@@ -89,6 +87,10 @@ export default grammar({
     ')',
     '}',
     'except',
+
+    // A line continuation at the end of input has no new line for the `line_continuation` token to
+    // match, so the external scanner matches it.
+    $.line_continuation,
   ],
 
   inline: $ => [
@@ -1222,7 +1224,7 @@ export default grammar({
 
     comment: _ => token(seq('#', /.*/)),
 
-    line_continuation: _ => token(seq('\\', choice(seq(optional('\r'), '\n'), '\0'))),
+    line_continuation: _ => token(seq('\\', optional('\r'), '\n')),
 
     positional_separator: _ => '/',
     keyword_separator: _ => '*',
