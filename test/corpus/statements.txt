@@ -525,7 +525,7 @@ finally:
         (identifier)))
     (except_clause
       value: (identifier)
-      alias: (identifier)
+      value: (identifier)
       (block
         (identifier)))
     (except_clause
@@ -549,11 +549,11 @@ finally:
     body: (block
       (identifier))
     (except_group_clause
-      (identifier)
+      value: (identifier)
       (block
         (identifier)))
     (except_group_clause
-      (as_pattern
+      value: (as_pattern
         (identifier)
         alias: (as_pattern_target
           (identifier)))
@@ -1747,3 +1747,75 @@ x = 1 \
     left: (identifier)
     right: (integer))
   (line_continuation))
+
+================================================================================
+Several exception types without parentheses
+================================================================================
+
+try:
+  pass
+except A, B, C:
+  pass
+
+try:
+  pass
+except* A, B:
+  pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (try_statement
+    (block
+      (pass_statement))
+    (except_clause
+      (identifier)
+      (identifier)
+      (identifier)
+      (block
+        (pass_statement))))
+  (try_statement
+    (block
+      (pass_statement))
+    (except_group_clause
+      (identifier)
+      (identifier)
+      (block
+        (pass_statement)))))
+
+================================================================================
+Splats in assignment targets and expression lists
+================================================================================
+
+*a.b, c = d
+*a[b], c = d
+x, y = 1, *z, 4
+
+--------------------------------------------------------------------------------
+
+(module
+  (assignment
+    (pattern_list
+      (list_splat_pattern
+        (attribute
+          (identifier)
+          (identifier)))
+      (identifier))
+    (identifier))
+  (assignment
+    (pattern_list
+      (list_splat_pattern
+        (subscript
+          (identifier)
+          (identifier)))
+      (identifier))
+    (identifier))
+  (assignment
+    (pattern_list
+      (identifier)
+      (identifier))
+    (expression_list
+      (integer)
+      (list_splat
+        (identifier))
+      (integer))))

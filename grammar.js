@@ -93,6 +93,9 @@ export default grammar({
     // A line continuation at the end of input has no new line for the `line_continuation` token to
     // match, so the external scanner matches it.
     $.line_continuation,
+
+    // The `:` that starts a format specifier directly before `=`, which would otherwise lex as `:=`.
+    $._format_colon,
   ],
 
   inline: $ => [
@@ -403,9 +406,10 @@ export default grammar({
       'except',
       optional(seq(
         field('value', $.expression),
-        optional(seq(
-          choice('as', ','),
-          field('alias', $.expression),
+        optional(choice(
+          seq('as', field('alias', $.expression)),
+          // Python 3.14 allows several exception types without parentheses.
+          repeat1(seq(',', field('value', $.expression))),
         )),
       )),
       ':',
@@ -414,13 +418,11 @@ export default grammar({
 
     except_group_clause: $ => seq(
       'except*',
-      seq(
-        $.expression,
-        optional(seq(
-          'as',
-          $.expression,
-        )),
-      ),
+      field('value', $.expression),
+      optional(choice(
+        seq('as', field('alias', $.expression)),
+        repeat1(seq(',', field('value', $.expression))),
+      )),
       ':',
       $._suite,
     ),
@@ -1211,7 +1213,7 @@ export default grammar({
     _not_escape_sequence: _ => token.immediate('\\'),
 
     format_specifier: $ => seq(
-      token(prec(1, ':')),
+      choice(':', alias($._format_colon, ':')),
       repeat(choice(
         token(prec(1, /[^{}\n]+/)),
         alias($.interpolation, $.format_expression),

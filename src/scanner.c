@@ -20,6 +20,7 @@ enum TokenType {
     CLOSE_BRACE,
     EXCEPT,
     LINE_CONTINUATION,
+    FORMAT_COLON,
 };
 
 typedef enum {
@@ -105,6 +106,20 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     bool within_brackets = valid_symbols[CLOSE_BRACE] || valid_symbols[CLOSE_PAREN] || valid_symbols[CLOSE_BRACKET];
 
     bool advanced_once = false;
+    // Only inside a string: the parse states that accept this token are shared with set literals and
+    // other brackets, where `:=` is the walrus operator.
+    if (valid_symbols[FORMAT_COLON] && scanner->delimiters.size > 0 && !error_recovery_mode) {
+        while (lexer->lookahead == ' ' || lexer->lookahead == '\t') {
+            skip(lexer);
+        }
+        if (lexer->lookahead == ':') {
+            advance(lexer);
+            lexer->mark_end(lexer);
+            lexer->result_symbol = FORMAT_COLON;
+            return lexer->lookahead == '=';
+        }
+    }
+
     if (valid_symbols[ESCAPE_INTERPOLATION] && scanner->delimiters.size > 0 &&
         (lexer->lookahead == '{' || lexer->lookahead == '}') && !error_recovery_mode) {
         Delimiter *delimiter = array_back(&scanner->delimiters);
