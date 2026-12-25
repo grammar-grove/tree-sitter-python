@@ -19,6 +19,7 @@ enum TokenType {
     CLOSE_BRACKET,
     CLOSE_BRACE,
     EXCEPT,
+    LINE_CONTINUATION,
 };
 
 typedef enum {
@@ -29,6 +30,7 @@ typedef enum {
     Format = 1 << 4,
     Triple = 1 << 5,
     Bytes = 1 << 6,
+    Template = 1 << 7,
 } Flags;
 
 typedef struct {
@@ -44,6 +46,8 @@ static inline bool is_raw(Delimiter *delimiter) { return delimiter->flags & Raw;
 static inline bool is_triple(Delimiter *delimiter) { return delimiter->flags & Triple; }
 
 static inline bool is_bytes(Delimiter *delimiter) { return delimiter->flags & Bytes; }
+
+static inline bool is_template(Delimiter *delimiter) { return delimiter->flags & Template; }
 
 static inline int32_t end_character(Delimiter *delimiter) {
     if (delimiter->flags & SingleQuote) {
@@ -65,6 +69,8 @@ static inline void set_raw(Delimiter *delimiter) { delimiter->flags |= Raw; }
 static inline void set_triple(Delimiter *delimiter) { delimiter->flags |= Triple; }
 
 static inline void set_bytes(Delimiter *delimiter) { delimiter->flags |= Bytes; }
+
+static inline void set_template(Delimiter *delimiter) { delimiter->flags |= (Template | Format); }
 
 static inline void set_end_character(Delimiter *delimiter, int32_t character) {
     switch (character) {
@@ -102,7 +108,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     if (valid_symbols[ESCAPE_INTERPOLATION] && scanner->delimiters.size > 0 &&
         (lexer->lookahead == '{' || lexer->lookahead == '}') && !error_recovery_mode) {
         Delimiter *delimiter = array_back(&scanner->delimiters);
-        if (is_format(delimiter)) {
+        if (is_format(delimiter) || is_template(delimiter)) {
             lexer->mark_end(lexer);
             bool is_left_brace = lexer->lookahead == '{';
             advance(lexer);
@@ -122,7 +128,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         int32_t end_char = end_character(delimiter);
         bool has_content = advanced_once;
         while (lexer->lookahead) {
-            if ((advanced_once || lexer->lookahead == '{' || lexer->lookahead == '}') && is_format(delimiter)) {
+            if ((advanced_once || lexer->lookahead == '{' || lexer->lookahead == '}') && (is_format(delimiter) || is_template(delimiter))) {
                 lexer->mark_end(lexer);
                 lexer->result_symbol = STRING_CONTENT;
                 return has_content;
@@ -211,6 +217,8 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     lexer->mark_end(lexer);
 
     bool found_end_of_line = false;
+    bool line_continuation_at_eof = false;
+    bool skipped_extra = false;
     uint16_t indent_length = 0;
     int32_t first_comment_indent_length = -1;
     for (;;) {
@@ -240,17 +248,29 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             if (first_comment_indent_length == -1) {
                 first_comment_indent_length = (int32_t)indent_length;
             }
+            skipped_extra = true;
             while (lexer->lookahead && lexer->lookahead != '\n') {
                 skip(lexer);
             }
             skip(lexer);
             indent_length = 0;
         } else if (lexer->lookahead == '\\') {
-            skip(lexer);
+            advance(lexer);
             if (lexer->lookahead == '\r') {
-                skip(lexer);
+                advance(lexer);
             }
-            if (lexer->lookahead == '\n' || lexer->eof(lexer)) {
+            if (lexer->eof(lexer)) {
+                // A line continuation at the end of input has no new line for the
+                // `line_continuation` token to match, so return it from here, after any
+                // indent, dedent or new line. A comment or line continuation skipped before it
+                // would end up inside the token, so leave those to the lexer first.
+                line_continuation_at_eof = valid_symbols[LINE_CONTINUATION] && !skipped_extra;
+                indent_length = 0;
+                found_end_of_line = true;
+                break;
+            }
+            if (lexer->lookahead == '\n') {
+                skipped_extra = true;
                 skip(lexer);
             } else {
                 return false;
@@ -298,18 +318,25 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         }
     }
 
+    if (line_continuation_at_eof) {
+        lexer->mark_end(lexer);
+        lexer->result_symbol = LINE_CONTINUATION;
+        return true;
+    }
+
     if (first_comment_indent_length == -1 && valid_symbols[STRING_START]) {
         Delimiter delimiter = new_delimiter();
 
         bool has_flags = false;
         while (lexer->lookahead) {
-            if (lexer->lookahead == 'f' || lexer->lookahead == 'F' || lexer->lookahead == 't' ||
-                lexer->lookahead == 'T') {
+            if (lexer->lookahead == 'f' || lexer->lookahead == 'F') {
                 set_format(&delimiter);
             } else if (lexer->lookahead == 'r' || lexer->lookahead == 'R') {
                 set_raw(&delimiter);
             } else if (lexer->lookahead == 'b' || lexer->lookahead == 'B') {
                 set_bytes(&delimiter);
+            } else if (lexer->lookahead == 't' || lexer->lookahead == 'T') {
+                set_template(&delimiter);
             } else if (lexer->lookahead != 'u' && lexer->lookahead != 'U') {
                 break;
             }
@@ -350,7 +377,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         if (end_character(&delimiter)) {
             array_push(&scanner->delimiters, delimiter);
             lexer->result_symbol = STRING_START;
-            scanner->inside_interpolated_string = is_format(&delimiter);
+            scanner->inside_interpolated_string = is_format(&delimiter) || is_template(&delimiter);
             return true;
         }
         if (has_flags) {
@@ -380,7 +407,7 @@ unsigned tree_sitter_python_external_scanner_serialize(void *payload, char *buff
     size += delimiter_count;
 
     uint32_t iter = 1;
-    for (; iter < scanner->indents.size && size < TREE_SITTER_SERIALIZATION_BUFFER_SIZE; ++iter) {
+    for (; iter < scanner->indents.size && size + 2 <= TREE_SITTER_SERIALIZATION_BUFFER_SIZE; ++iter) {
         uint16_t indent_value = *array_get(&scanner->indents, iter);
         buffer[size++] = (char)(indent_value & 0xFF);
         buffer[size++] = (char)((indent_value >> 8) & 0xFF);

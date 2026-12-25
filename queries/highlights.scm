@@ -6,7 +6,7 @@
  (#match? @constructor "^[A-Z]"))
 
 ((identifier) @constant
- (#match? @constant "^[A-Z][A-Z_]*$"))
+ (#match? @constant "^_*[A-Z][A-Z_0-9]*$"))
 
 ; Function calls
 
@@ -50,6 +50,7 @@
 
 (comment) @comment
 (string) @string
+(docstring) @string
 (escape_sequence) @escape
 
 (interpolation
@@ -123,6 +124,7 @@
   "if"
   "import"
   "lambda"
+  "lazy"
   "nonlocal"
   "pass"
   "print"

@@ -5,6 +5,8 @@ Import statements
 import a, b
 import b.c as d
 import a.b.c
+lazy import a, b
+lazy = d
 
 --------------------------------------------------------------------------------
 
@@ -24,7 +26,15 @@ import a.b.c
     (dotted_name
       (identifier)
       (identifier)
-      (identifier))))
+      (identifier)))
+  (import_statement
+    (dotted_name
+      (identifier))
+    (dotted_name
+      (identifier)))
+  (assignment
+    (identifier)
+    (identifier)))
 
 ================================================================================
 Import-from statements
@@ -38,6 +48,7 @@ from . import b
 from .. import b
 from .a import b
 from ..a import b
+lazy from a import b
 
 --------------------------------------------------------------------------------
 
@@ -86,6 +97,11 @@ from ..a import b
       (import_prefix)
       (dotted_name
         (identifier)))
+    (dotted_name
+      (identifier)))
+  (import_from_statement
+    (dotted_name
+      (identifier))
     (dotted_name
       (identifier))))
 
@@ -198,6 +214,7 @@ a
 b + c
 1, 2, 3
 1, 2, 3,
+1,
 
 --------------------------------------------------------------------------------
 
@@ -213,6 +230,8 @@ b + c
   (tuple_expression
     (integer)
     (integer)
+    (integer))
+  (tuple_expression
     (integer)))
 
 ================================================================================
@@ -506,7 +525,7 @@ finally:
         (identifier)))
     (except_clause
       value: (identifier)
-      value: (identifier)
+      alias: (identifier)
       (block
         (identifier)))
     (except_clause
@@ -529,12 +548,12 @@ finally:
   (try_statement
     body: (block
       (identifier))
-    (except_clause
-      value: (identifier)
+    (except_group_clause
+      (identifier)
       (block
         (identifier)))
-    (except_clause
-      value: (as_pattern
+    (except_group_clause
+      (as_pattern
         (identifier)
         alias: (as_pattern_target
           (identifier)))
@@ -670,7 +689,7 @@ async def d(a:str="default", b=c) -> None:
     name: (identifier)
     parameters: (parameters
       (typed_parameter
-        (identifier)
+        name: (identifier)
         type: (type
           (identifier))))
     body: (block
@@ -679,7 +698,7 @@ async def d(a:str="default", b=c) -> None:
     name: (identifier)
     parameters: (parameters
       (typed_parameter
-        (identifier)
+        name: (identifier)
         type: (type
           (attribute
             object: (identifier)
@@ -690,12 +709,12 @@ async def d(a:str="default", b=c) -> None:
     name: (identifier)
     parameters: (parameters
       (typed_parameter
-        (identifier)
+        name: (identifier)
         type: (type
           (generic_type
-            (identifier)
-            (type_parameter
-              (type
+            type: (identifier)
+            type_parameters: (type_parameters
+              type_parameter: (type
                 (identifier)))))))
     return_type: (type
       (identifier))
@@ -709,16 +728,16 @@ async def d(a:str="default", b=c) -> None:
         name: (identifier)
         value: (identifier))
       (list_splat_pattern
-        (identifier))
+        expression: (identifier))
       (dictionary_splat_pattern
-        (identifier)))
+        expression: (identifier)))
     body: (block
       (identifier)))
   (function_definition
     name: (identifier)
     parameters: (parameters
       (typed_parameter
-        (identifier)
+        name: (identifier)
         type: (type
           (identifier))))
     return_type: (type
@@ -792,8 +811,8 @@ def foo():
     name: (identifier)
     parameters: (parameters
       (typed_parameter
-        (list_splat_pattern
-          (identifier))
+        name: (list_splat_pattern
+          expression: (identifier))
         type: (type
           (identifier))))
     body: (block
@@ -802,8 +821,8 @@ def foo():
     name: (identifier)
     parameters: (parameters
       (typed_parameter
-        (dictionary_splat_pattern
-          (identifier))
+        name: (dictionary_splat_pattern
+          expression: (identifier))
         type: (type
           (identifier))))
     body: (block
@@ -826,7 +845,7 @@ def foo():
         name: (identifier)
         value: (integer))
       (dictionary_splat_pattern
-        (identifier)))
+        expression: (identifier)))
     body: (block
       (return_statement
         (expression_list
@@ -839,21 +858,21 @@ def foo():
     name: (identifier)
     parameters: (parameters
       (list_splat_pattern
-        (identifier)))
+        expression: (identifier)))
     body: (block
       (call
         function: (identifier)
         arguments: (argument_list
-          (parenthesized_expression
+          argument: (parenthesized_expression
             (list_splat
-              (identifier)))))
+              expression: (identifier)))))
       (call
         function: (identifier)
         arguments: (argument_list
-          (parenthesized_expression
+          argument: (parenthesized_expression
             (parenthesized_expression
               (list_splat
-                (identifier))))))))
+                expression: (identifier))))))))
   (function_definition
     name: (identifier)
     parameters: (parameters)
@@ -1389,7 +1408,7 @@ type IntOrStrSequence[T: (int, str)] = Sequence[T]  # TypeVar with constraints
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (identifier))
           (type
@@ -1398,13 +1417,13 @@ type IntOrStrSequence[T: (int, str)] = Sequence[T]  # TypeVar with constraints
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (identifier)))))
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (identifier))
           (type
@@ -1413,14 +1432,14 @@ type IntOrStrSequence[T: (int, str)] = Sequence[T]  # TypeVar with constraints
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (splat_type
               (identifier))))))
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (identifier))
           (type
@@ -1430,14 +1449,14 @@ type IntOrStrSequence[T: (int, str)] = Sequence[T]  # TypeVar with constraints
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (splat_type
               (identifier))))))
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (identifier))
           (type
@@ -1448,7 +1467,7 @@ type IntOrStrSequence[T: (int, str)] = Sequence[T]  # TypeVar with constraints
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (constrained_type
               (type
@@ -1458,7 +1477,7 @@ type IntOrStrSequence[T: (int, str)] = Sequence[T]  # TypeVar with constraints
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (identifier))))))
   (comment)
@@ -1466,7 +1485,7 @@ type IntOrStrSequence[T: (int, str)] = Sequence[T]  # TypeVar with constraints
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (constrained_type
               (type
@@ -1478,7 +1497,7 @@ type IntOrStrSequence[T: (int, str)] = Sequence[T]  # TypeVar with constraints
     (type
       (generic_type
         (identifier)
-        (type_parameter
+        (type_parameters
           (type
             (identifier))))))
   (comment))
@@ -1496,7 +1515,7 @@ def more_generic[T, *Ts, **P]():
 (module
   (function_definition
     (identifier)
-    (type_parameter
+    (type_parameters
       (type
         (identifier))
       (type
@@ -1511,7 +1530,7 @@ def more_generic[T, *Ts, **P]():
         (type
           (generic_type
             (identifier)
-            (type_parameter
+            (type_parameters
               (type
                 (identifier))
               (type
@@ -1523,17 +1542,17 @@ def more_generic[T, *Ts, **P]():
         (type
           (generic_type
             (identifier)
-            (type_parameter
+            (type_parameters
               (type
                 (generic_type
                   (identifier)
-                  (type_parameter
+                  (type_parameters
                     (type
                       (identifier))
                     (type
                       (generic_type
                         (identifier)
-                        (type_parameter
+                        (type_parameters
                           (type
                             (identifier))
                           (type
@@ -1542,13 +1561,13 @@ def more_generic[T, *Ts, **P]():
               (type
                 (generic_type
                   (identifier)
-                  (type_parameter
+                  (type_parameters
                     (type
                       (identifier))
                     (type
                       (generic_type
                         (identifier)
-                        (type_parameter
+                        (type_parameters
                           (type
                             (identifier))
                           (type
@@ -1556,3 +1575,16 @@ def more_generic[T, *Ts, **P]():
                               (identifier)))))))))))))
       (return_statement
         (identifier)))))
+
+================================================================================
+Line continuation at the end of input
+================================================================================
+
+x = 1 \
+--------------------------------------------------------------------------------
+
+(module
+  (assignment
+    left: (identifier)
+    right: (integer))
+  (line_continuation))

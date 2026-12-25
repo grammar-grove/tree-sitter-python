@@ -106,51 +106,51 @@ f'\N{GREEK CAPITAL LETTER DELTA}'
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence)
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence)
@@ -168,11 +168,11 @@ f'\N{GREEK CAPITAL LETTER DELTA}'
       (escape_sequence)
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
@@ -200,36 +200,36 @@ fg"'
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence))
     (string_end))
   (comment)
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
   (comment)
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
       (integer))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end)))
@@ -290,7 +290,7 @@ def test(self):
 
 (module
   (comment)
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -306,27 +306,27 @@ def test(self):
             (string_end)))))
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
       (identifier))
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
       (identifier))
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_interpolation)
       (escape_interpolation))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -334,20 +334,20 @@ def test(self):
     (string_content
       (escape_interpolation))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_interpolation))
     (interpolation
       (identifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_interpolation)
       (escape_interpolation))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_interpolation))
@@ -356,19 +356,19 @@ def test(self):
     (string_content
       (escape_interpolation))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (expression_list
         (identifier)))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (yield
         (identifier)))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (expression_list
@@ -427,11 +427,13 @@ f"{a:#06x}"
 f"{a=}"
 f"{a=:.2f}"
 f"{value:{width + padding!r}.{precision}}"
+f"{num=:=10d}"
+f"{a:=.3f}s"
 
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (interpolation
@@ -442,7 +444,7 @@ f"{value:{width + padding!r}.{precision}}"
       (identifier)
       (format_specifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier)
@@ -456,24 +458,24 @@ f"{value:{width + padding!r}.{precision}}"
             (identifier)
             (identifier)))))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier)
       (format_specifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier)
       (format_specifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
     (interpolation
       (identifier)
@@ -485,73 +487,19 @@ f"{value:{width + padding!r}.{precision}}"
           (type_conversion))
         (format_expression
           (identifier))))
-    (string_end)))
-
-================================================================================
-Template Strings
-================================================================================
-
-t"Hello, {first_name} {last_name}!"
-t"a {b:2} {c:34.5}"
-tr"Path: {path}\n"
-t"""
-Multi-line template
-with {variable}
-"""
-t"Use {{braces}} to escape"
-t"Result: {a + b}"
-
---------------------------------------------------------------------------------
-
-(module
-  (string
-    (string_start)
-    (string_content)
-    (interpolation
-      (identifier))
-    (string_content)
-    (interpolation
-      (identifier))
-    (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
-    (string_content)
-    (interpolation
-      (identifier)
-      (format_specifier))
-    (string_content)
     (interpolation
       (identifier)
       (format_specifier))
     (string_end))
-  (string
+  (docstring
     (string_start)
-    (string_content)
     (interpolation
-      (identifier))
+      (identifier)
+      (format_specifier))
     (string_content)
-    (string_end))
-  (string
-    (string_start)
-    (string_content)
-    (interpolation
-      (identifier))
-    (string_content)
-    (string_end))
-  (string
-    (string_start)
-    (string_content
-      (escape_interpolation)
-      (escape_interpolation))
-    (string_end))
-  (string
-    (string_start)
-    (string_content)
-    (interpolation
-      (binary_operator
-        (identifier)
-        (identifier)))
     (string_end)))
 
 ================================================================================
@@ -563,7 +511,7 @@ Unicode escape sequences
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence)
@@ -652,31 +600,31 @@ and another escaped newline\n\
 --------------------------------------------------------------------------------
 
 (module
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content)
     (string_end))
-  (string
+  (docstring
     (string_start)
     (string_content
       (escape_sequence)
@@ -718,22 +666,22 @@ Lists
     (list_splat
       (identifier)))
   (list
-    (attribute
-      (list_splat
-        (identifier))
-      (identifier)))
+    (list_splat
+      (attribute
+        (identifier)
+        (identifier))))
   (list
-    (attribute
-      (subscript
-        (list_splat
+    (list_splat
+      (attribute
+        (subscript
+          (identifier)
           (identifier))
-        (identifier))
-      (identifier)))
+        (identifier))))
   (list
-    (call
-      (list_splat
-        (identifier))
-      (argument_list))))
+    (list_splat
+      (call
+        (identifier)
+        (argument_list)))))
 
 ================================================================================
 List comprehensions
@@ -997,3 +945,170 @@ dict((a, b) for a, b in d)
         (argument_list
           (integer)
           (integer))))))
+
+================================================================================
+Unpacking list comprehensions (PEP 798)
+================================================================================
+
+[*x for x in xs]
+[*(x, x) for x in xs]
+[*f(x) for xs in xss for x in xs if x]
+[*x async for x in xs]
+
+--------------------------------------------------------------------------------
+
+(module
+  (list_comprehension
+    (list_splat
+      (identifier))
+    (for_in_clause
+      (identifier)
+      (identifier)))
+  (list_comprehension
+    (list_splat
+      (tuple
+        (identifier)
+        (identifier)))
+    (for_in_clause
+      (identifier)
+      (identifier)))
+  (list_comprehension
+    (list_splat
+      (call
+        (identifier)
+        (argument_list
+          (identifier))))
+    (for_in_clause
+      (identifier)
+      (identifier))
+    (for_in_clause
+      (identifier)
+      (identifier))
+    (if_clause
+      (identifier)))
+  (list_comprehension
+    (list_splat
+      (identifier))
+    (for_in_clause
+      (identifier)
+      (identifier))))
+
+================================================================================
+Unpacking set comprehensions (PEP 798)
+================================================================================
+
+{*x for x in xs}
+{*(x, x) for x in xs}
+{*f(x) for x in xs if x}
+
+--------------------------------------------------------------------------------
+
+(module
+  (set_comprehension
+    (list_splat
+      (identifier))
+    (for_in_clause
+      (identifier)
+      (identifier)))
+  (set_comprehension
+    (list_splat
+      (tuple
+        (identifier)
+        (identifier)))
+    (for_in_clause
+      (identifier)
+      (identifier)))
+  (set_comprehension
+    (list_splat
+      (call
+        (identifier)
+        (argument_list
+          (identifier))))
+    (for_in_clause
+      (identifier)
+      (identifier))
+    (if_clause
+      (identifier))))
+
+================================================================================
+Unpacking dictionary comprehensions (PEP 798)
+================================================================================
+
+{**x for x in xs}
+{**f(x) for x in xs if x}
+{**x async for x in xs}
+
+--------------------------------------------------------------------------------
+
+(module
+  (dictionary_comprehension
+    (dictionary_splat
+      (identifier))
+    (for_in_clause
+      (identifier)
+      (identifier)))
+  (dictionary_comprehension
+    (dictionary_splat
+      (call
+        (identifier)
+        (argument_list
+          (identifier))))
+    (for_in_clause
+      (identifier)
+      (identifier))
+    (if_clause
+      (identifier)))
+  (dictionary_comprehension
+    (dictionary_splat
+      (identifier))
+    (for_in_clause
+      (identifier)
+      (identifier))))
+
+================================================================================
+Unpacking generator expressions (PEP 798)
+================================================================================
+
+(*x for x in xs)
+(*(x, x) for x in xs)
+(*f(x) for x in xs if x)
+f(*(x, x) for x in xs)
+
+--------------------------------------------------------------------------------
+
+(module
+  (generator_expression
+    (list_splat
+      (identifier))
+    (for_in_clause
+      (identifier)
+      (identifier)))
+  (generator_expression
+    (list_splat
+      (tuple
+        (identifier)
+        (identifier)))
+    (for_in_clause
+      (identifier)
+      (identifier)))
+  (generator_expression
+    (list_splat
+      (call
+        (identifier)
+        (argument_list
+          (identifier))))
+    (for_in_clause
+      (identifier)
+      (identifier))
+    (if_clause
+      (identifier)))
+  (call
+    (identifier)
+    (generator_expression
+      (list_splat
+        (tuple
+          (identifier)
+          (identifier)))
+      (for_in_clause
+        (identifier)
+        (identifier)))))

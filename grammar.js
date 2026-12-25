@@ -24,8 +24,8 @@ const PREC = {
   not: 12,
   compare: 13,
   bitwise_or: 14,
-  bitwise_and: 15,
-  xor: 16,
+  xor: 15,
+  bitwise_and: 16,
   shift: 17,
   plus: 18,
   times: 19,
@@ -36,7 +36,7 @@ const PREC = {
 
 const SEMICOLON = ';';
 
-module.exports = grammar({
+export default grammar({
   name: 'python',
 
   extras: $ => [
@@ -53,13 +53,11 @@ module.exports = grammar({
     [$.with_item, $._collection_elements],
     [$.named_expression, $.as_pattern],
     [$.print_statement, $.primary_expression],
-    [$.type_alias_statement, $.primary_expression],
     [$.match_statement, $.primary_expression],
+    [$.primary_expression, $.generic_type],
   ],
 
   supertypes: $ => [
-    $._simple_statement,
-    $._compound_statement,
     $.expression_statement,
     $.expression,
     $.primary_expression,
@@ -89,6 +87,10 @@ module.exports = grammar({
     ')',
     '}',
     'except',
+
+    // A line continuation at the end of input has no new line for the `line_continuation` token to
+    // match, so the external scanner matches it.
+    $.line_continuation,
   ],
 
   inline: $ => [
@@ -151,6 +153,7 @@ module.exports = grammar({
     ),
 
     import_statement: $ => seq(
+      optional('lazy'),
       'import',
       $._import_list,
     ),
@@ -173,6 +176,7 @@ module.exports = grammar({
     ),
 
     import_from_statement: $ => seq(
+      optional('lazy'),
       'from',
       field('module_name', choice(
         $.relative_import,
@@ -227,6 +231,7 @@ module.exports = grammar({
     ),
 
     expression_statement: $ => choice(
+      prec(1, alias($.string, $.docstring)),
       $.expression,
       $.tuple_expression,
       $.assignment,
@@ -358,21 +363,43 @@ module.exports = grammar({
       'try',
       ':',
       field('body', $._suite),
-      repeat($.except_clause),
-      optional($.else_clause),
-      optional($.finally_clause),
+      choice(
+        seq(
+          repeat1($.except_clause),
+          optional($.else_clause),
+          optional($.finally_clause),
+        ),
+        seq(
+          repeat1($.except_group_clause),
+          optional($.else_clause),
+          optional($.finally_clause),
+        ),
+        $.finally_clause,
+      ),
     ),
 
     except_clause: $ => seq(
       'except',
-      optional(token(prec(1, '*'))),
-      optional(choice(
-        seq(
-          field('value', $.expression),
-          optional(seq('as', field('alias', $.expression))),
-        ),
-        commaSep1(field('value', $.expression)),
+      optional(seq(
+        field('value', $.expression),
+        optional(seq(
+          choice('as', ','),
+          field('alias', $.expression),
+        )),
       )),
+      ':',
+      $._suite,
+    ),
+
+    except_group_clause: $ => seq(
+      'except*',
+      seq(
+        $.expression,
+        optional(seq(
+          'as',
+          $.expression,
+        )),
+      ),
       ':',
       $._suite,
     ),
@@ -404,7 +431,7 @@ module.exports = grammar({
       optional('async'),
       'def',
       field('name', $.identifier),
-      field('type_parameters', optional($.type_parameter)),
+      field('type_parameters', optional($.type_parameters)),
       field('parameters', $.parameters),
       optional(
         seq(
@@ -426,12 +453,12 @@ module.exports = grammar({
 
     list_splat: $ => seq(
       '*',
-      $.expression,
+      field('expression', $.expression),
     ),
 
     dictionary_splat: $ => seq(
       '**',
-      $.expression,
+      field('expression', $.expression),
     ),
 
     global_statement: $ => seq(
@@ -455,24 +482,30 @@ module.exports = grammar({
       ),
     ),
 
-    type_alias_statement: $ => prec.dynamic(1, seq(
+    type_alias_statement: $ => seq(
       'type',
-      field('left', $.type),
+      field('left', alias($._type_alias_left_hand_side, $.type)),
       '=',
       field('right', $.type),
-    )),
+    ),
+    _type_alias_left_hand_side: $ => seq(
+      field('type', choice(
+        $.generic_type,
+        $.identifier,
+      )),
+    ),
 
     class_definition: $ => seq(
       'class',
       field('name', $.identifier),
-      field('type_parameters', optional($.type_parameter)),
+      field('type_parameters', optional($.type_parameters)),
       field('superclasses', optional($.argument_list)),
       ':',
       field('body', $._suite),
     ),
-    type_parameter: $ => seq(
+    type_parameters: $ => seq(
       '[',
-      commaSep1($.type),
+      commaSep1(field('type_parameter', $.type)),
       optional(','),
       ']',
     ),
@@ -489,13 +522,13 @@ module.exports = grammar({
     argument_list: $ => seq(
       '(',
       optional(commaSep1(
-        choice(
+        field('argument', choice(
           $.expression,
           $.list_splat,
           $.dictionary_splat,
           alias($.parenthesized_list_splat, $.parenthesized_expression),
           $.keyword_argument,
-        ),
+        )),
       )),
       optional(','),
       ')',
@@ -568,7 +601,7 @@ module.exports = grammar({
       '_',
     )),
 
-    _as_pattern: $ => seq($.case_pattern, 'as', $.identifier),
+    _as_pattern: $ => seq($.case_pattern, 'as', field('alias', $.identifier)),
 
     union_pattern: $ => prec.right(seq($._simple_pattern, repeat1(prec.left(seq('|', $._simple_pattern))))),
 
@@ -605,7 +638,7 @@ module.exports = grammar({
       field('value', $.case_pattern),
     ),
 
-    keyword_pattern: $ => seq($.identifier, '=', $._simple_pattern),
+    keyword_pattern: $ => seq(field('name', $.identifier), '=', $._simple_pattern),
 
     splat_pattern: $ => prec(1, seq(choice('*', '**'), choice($.identifier, '_'))),
 
@@ -688,12 +721,21 @@ module.exports = grammar({
 
     list_splat_pattern: $ => seq(
       '*',
-      choice($.identifier, $.keyword_identifier, $.subscript, $.attribute),
+      field('expression', choice(
+        $.identifier,
+        $.keyword_identifier,
+        $.subscript,
+        $.attribute,
+        $.generator_expression,
+        $.list_comprehension,
+        $.parenthesized_expression,
+        $.tuple,
+      )),
     ),
 
     dictionary_splat_pattern: $ => seq(
       '**',
-      choice($.identifier, $.keyword_identifier, $.subscript, $.attribute),
+      field('expression', choice($.identifier, $.keyword_identifier, $.subscript, $.attribute)),
     ),
 
     // Extended patterns (patterns allowed in match statement are far more flexible than simple patterns though still a subset of "expression")
@@ -928,11 +970,11 @@ module.exports = grammar({
     )),
 
     typed_parameter: $ => prec(PREC.typed_parameter, seq(
-      choice(
+      field('name', choice(
         $.identifier,
         $.list_splat_pattern,
         $.dictionary_splat_pattern,
-      ),
+      )),
       ':',
       field('type', $.type),
     )),
@@ -946,12 +988,11 @@ module.exports = grammar({
       $.member_type,
     ),
     splat_type: $ => prec(1, seq(choice('*', '**'), $.identifier)),
-    generic_type: $ => prec(1, seq(
-      choice(
-        $.identifier,
-        alias('type', $.identifier),
-      ),
-      $.type_parameter,
+    generic_type: $ => prec.dynamic(1, seq(
+      field('type', choice(
+        $.identifier, alias('type', $.identifier),
+      )),
+      field('type_parameters', $.type_parameters),
     )),
     union_type: $ => prec.left(seq($.type, '|', $.type)),
     constrained_type: $ => prec.right(seq($.type, ':', $.type)),
@@ -998,28 +1039,28 @@ module.exports = grammar({
 
     list_comprehension: $ => seq(
       '[',
-      field('body', $.expression),
+      field('body', choice($.expression, $.list_splat)),
       $._comprehension_clauses,
       ']',
     ),
 
     dictionary_comprehension: $ => seq(
       '{',
-      field('body', $.pair),
+      field('body', choice($.pair, $.dictionary_splat)),
       $._comprehension_clauses,
       '}',
     ),
 
     set_comprehension: $ => seq(
       '{',
-      field('body', $.expression),
+      field('body', choice($.expression, $.list_splat)),
       $._comprehension_clauses,
       '}',
     ),
 
     generator_expression: $ => seq(
       '(',
-      field('body', $.expression),
+      field('body', choice($.expression, $.list_splat)),
       $._comprehension_clauses,
       ')',
     ),
@@ -1118,7 +1159,7 @@ module.exports = grammar({
     _not_escape_sequence: _ => token.immediate('\\'),
 
     format_specifier: $ => seq(
-      ':',
+      token(prec(1, ':')),
       repeat(choice(
         token(prec(1, /[^{}\n]+/)),
         alias($.interpolation, $.format_expression),
@@ -1175,6 +1216,7 @@ module.exports = grammar({
           'exec',
           'async',
           'await',
+          'lazy',
         ),
         $.identifier,
       )),
@@ -1195,14 +1237,12 @@ module.exports = grammar({
 
     comment: _ => token(seq('#', /.*/)),
 
-    line_continuation: _ => token(seq('\\', choice(seq(optional('\r'), '\n'), '\0'))),
+    line_continuation: _ => token(seq('\\', optional('\r'), '\n')),
 
     positional_separator: _ => '/',
     keyword_separator: _ => '*',
   },
 });
-
-module.exports.PREC = PREC;
 
 /**
  * Creates a rule to match one or more of the rules separated by a comma
