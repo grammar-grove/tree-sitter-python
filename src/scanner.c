@@ -262,6 +262,13 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
             }
             if (first_comment_indent_length == -1) {
                 first_comment_indent_length = (int32_t)indent_length;
+                // A comment indented at least as far as the block blocks a dedent, so when no
+                // indent or new line is accepted either, there is no token to find. Reading on
+                // would make a long comment block quadratic.
+                if (!valid_symbols[INDENT] && !valid_symbols[NEWLINE] && scanner->indents.size > 0 &&
+                    indent_length >= *array_back(&scanner->indents)) {
+                    return false;
+                }
             }
             skipped_extra = true;
             while (lexer->lookahead && lexer->lookahead != '\n') {
@@ -309,12 +316,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                 return true;
             }
 
-            bool next_tok_is_string_start =
-                lexer->lookahead == '\"' || lexer->lookahead == '\'' || lexer->lookahead == '`';
-
-            if ((valid_symbols[DEDENT] ||
-                 (!valid_symbols[NEWLINE] && !(valid_symbols[STRING_START] && next_tok_is_string_start) &&
-                  !within_brackets)) &&
+            if (valid_symbols[DEDENT] &&
                 indent_length < current_indent_length && !scanner->inside_interpolated_string &&
 
                 // Wait to create a dedent token until we've consumed any
@@ -437,6 +439,7 @@ void tree_sitter_python_external_scanner_deserialize(void *payload, const char *
     array_delete(&scanner->delimiters);
     array_delete(&scanner->indents);
     array_push(&scanner->indents, 0);
+    scanner->inside_interpolated_string = false;
 
     if (length > 0) {
         size_t size = 0;

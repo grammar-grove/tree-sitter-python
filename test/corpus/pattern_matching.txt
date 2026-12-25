@@ -1567,3 +1567,39 @@ match x:
                 (identifier)))))
         (block
           (pass_statement))))))
+
+================================================================================
+Keyword pattern named underscore and unary plus in a complex number
+================================================================================
+
+match x:
+  case C(_=y):
+    pass
+  case +0.25 + 1.75j:
+    pass
+
+--------------------------------------------------------------------------------
+
+(module
+  (match_statement
+    (identifier)
+    (block
+      (case_clause
+        (case_pattern
+          (class_pattern
+            (dotted_name
+              (identifier))
+            (case_pattern
+              (keyword_pattern
+                (identifier)
+                (dotted_name
+                  (identifier))))))
+        (block
+          (pass_statement)))
+      (case_clause
+        (case_pattern
+          (complex_pattern
+            (float)
+            (float)))
+        (block
+          (pass_statement))))))

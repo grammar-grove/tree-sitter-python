@@ -692,7 +692,11 @@ export default grammar({
       field('value', $.case_pattern),
     ),
 
-    keyword_pattern: $ => seq(field('name', $.identifier), '=', $._simple_pattern),
+    keyword_pattern: $ => seq(
+      field('name', choice($.identifier, alias('_', $.identifier))),
+      '=',
+      $._simple_pattern,
+    ),
 
     splat_pattern: $ => prec(1, seq(choice('*', '**'), choice($.identifier, '_'))),
 
@@ -707,7 +711,7 @@ export default grammar({
     ),
 
     complex_pattern: $ => prec(1, seq(
-      optional('-'),
+      optional(choice('-', '+')),
       choice($.integer, $.float),
       choice('+', '-'),
       choice($.integer, $.float),

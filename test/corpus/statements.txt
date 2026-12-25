@@ -1819,3 +1819,48 @@ x, y = 1, *z, 4
       (list_splat
         (identifier))
       (integer))))
+
+================================================================================
+Line indented less than its block inside brackets
+================================================================================
+
+def f():
+    (bar.
+baz)
+    x
+
+--------------------------------------------------------------------------------
+
+(module
+  (function_definition
+    (identifier)
+    (parameters)
+    (block
+      (parenthesized_expression
+        (attribute
+          (identifier)
+          (identifier)))
+      (identifier))))
+
+================================================================================
+Comment block aligned with its block
+================================================================================
+
+if a:
+    b
+    # one
+    # two
+# three
+    c
+
+--------------------------------------------------------------------------------
+
+(module
+  (if_statement
+    (identifier)
+    (block
+      (identifier)
+      (comment)
+      (comment)
+      (comment)
+      (identifier))))

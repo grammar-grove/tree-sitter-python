@@ -1,0 +1,26 @@
+================================================================================
+CRLF line endings
+================================================================================
+
+if a:
+    b = (1 +
+         2)
+c \
+    = 3
+
+--------------------------------------------------------------------------------
+
+(module
+  (if_statement
+    (identifier)
+    (block
+      (assignment
+        (identifier)
+        (parenthesized_expression
+          (binary_operator
+            (integer)
+            (integer))))))
+  (assignment
+    (identifier)
+    (line_continuation)
+    (integer)))
