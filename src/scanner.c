@@ -34,6 +34,8 @@ typedef enum {
     Template = 1 << 7,
 } Flags;
 
+#define MAX_SKIPPED_CONTINUATIONS 16
+
 typedef struct {
     char flags;
 } Delimiter;
@@ -234,6 +236,7 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     bool found_end_of_line = false;
     bool line_continuation_at_eof = false;
     bool skipped_extra = false;
+    uint32_t skipped_continuations = 0;
     uint16_t indent_length = 0;
     int32_t first_comment_indent_length = -1;
     for (;;) {
@@ -292,6 +295,14 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                 break;
             }
             if (lexer->lookahead == '\n') {
+                // With no layout token to find from here, give up after a few continuations and leave
+                // them to the lexer: reading the whole run every time would be quadratic. A short run
+                // is still read, so that it doesn't end up inside a block or show up before a string.
+                if (++skipped_continuations > MAX_SKIPPED_CONTINUATIONS &&
+                    (!found_end_of_line ||
+                     (!valid_symbols[NEWLINE] && !valid_symbols[INDENT] && !valid_symbols[DEDENT]))) {
+                    return false;
+                }
                 skipped_extra = true;
                 skip(lexer);
             } else {
