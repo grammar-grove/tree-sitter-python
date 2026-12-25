@@ -238,16 +238,27 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
     bool skipped_extra = false;
     uint32_t skipped_continuations = 0;
     uint16_t indent_length = 0;
+    // The indentation of a joined line is the one before its first backslash, unless that is zero.
+    uint16_t continued_indent_length = 0;
     int32_t first_comment_indent_length = -1;
     for (;;) {
         if (lexer->lookahead == '\n') {
             found_end_of_line = true;
             indent_length = 0;
+            continued_indent_length = 0;
             skip(lexer);
         } else if (lexer->lookahead == ' ') {
             indent_length++;
             skip(lexer);
-        } else if (lexer->lookahead == '\r' || lexer->lookahead == '\f') {
+        } else if (lexer->lookahead == '\r') {
+            indent_length = 0;
+            skip(lexer);
+            // A carriage return with no line feed after it ends the line by itself.
+            if (lexer->lookahead != '\n') {
+                found_end_of_line = true;
+                continued_indent_length = 0;
+            }
+        } else if (lexer->lookahead == '\f') {
             indent_length = 0;
             skip(lexer);
         } else if (lexer->lookahead == '\t') {
@@ -274,14 +285,15 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                 }
             }
             skipped_extra = true;
-            while (lexer->lookahead && lexer->lookahead != '\n') {
+            while (lexer->lookahead && lexer->lookahead != '\n' && lexer->lookahead != '\r') {
                 skip(lexer);
             }
             skip(lexer);
             indent_length = 0;
         } else if (lexer->lookahead == '\\') {
             advance(lexer);
-            if (lexer->lookahead == '\r') {
+            bool carriage_return = lexer->lookahead == '\r';
+            if (carriage_return) {
                 advance(lexer);
             }
             if (lexer->eof(lexer)) {
@@ -294,7 +306,10 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                 found_end_of_line = true;
                 break;
             }
-            if (lexer->lookahead == '\n') {
+            if (lexer->lookahead == '\n' || carriage_return) {
+                if (found_end_of_line && continued_indent_length == 0) {
+                    continued_indent_length = indent_length;
+                }
                 // With no layout token to find from here, give up after a few continuations and leave
                 // them to the lexer: reading the whole run every time would be quadratic. A short run
                 // is still read, so that it doesn't end up inside a block or show up before a string.
@@ -304,7 +319,9 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
                     return false;
                 }
                 skipped_extra = true;
-                skip(lexer);
+                if (lexer->lookahead == '\n') {
+                    skip(lexer);
+                }
             } else {
                 return false;
             }
@@ -315,6 +332,10 @@ bool tree_sitter_python_external_scanner_scan(void *payload, TSLexer *lexer, con
         } else {
             break;
         }
+    }
+
+    if (continued_indent_length > 0) {
+        indent_length = continued_indent_length;
     }
 
     if (found_end_of_line) {

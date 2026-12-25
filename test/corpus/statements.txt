@@ -1904,3 +1904,29 @@ c = \
       (string_start)
       (string_content)
       (string_end))))
+
+================================================================================
+Backslash continuation at the start of an indented block
+================================================================================
+
+if True:
+    \
+        1
+    \
+2
+else:
+    3
+
+--------------------------------------------------------------------------------
+
+(module
+  (if_statement
+    (true)
+    (line_continuation)
+    (block
+      (integer)
+      (line_continuation)
+      (integer))
+    (else_clause
+      (block
+        (integer)))))

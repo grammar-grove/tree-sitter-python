@@ -18,6 +18,19 @@ This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg
 pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
 `metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
+## Known limitations
+
+- Some invalid code parses without an error: an unindent to a column that no enclosing block uses, a header with no
+  indented body, repeated or clashing string prefixes such as `rr''`, and a line break where Python does not allow
+  one. Editors need a tree for code that is being typed, so the grammar does not reject these.
+- A comment between a `:` and the first statement of its block is a child of the enclosing node, not of the `block`,
+  which starts at its first statement.
+- In annotations, `a | b` is a `union_type` with `generic_type` members or a `binary_operator` with `subscript`
+  members, depending on the order: a type and an expression are the same text. Settling on one would change node names.
+- Parsing is quadratic in a block of comment lines indented less than the code that follows them inside a block.
+  It only shows with thousands of lines: the scanner reads to the next code line to place a dedent and cannot keep
+  what it saw.
+
 ## Develop
 
 Install [mise](https://mise.jdx.dev) and a C compiler, then:

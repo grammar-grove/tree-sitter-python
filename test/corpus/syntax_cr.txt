@@ -1,0 +1,21 @@
+================================================================================
+Lone carriage return line endings
+================================================================================
+
+if a:    b = 1 # c    d = 2# ef
+
+--------------------------------------------------------------------------------
+
+(module
+  (if_statement
+    (identifier)
+    (block
+      (assignment
+        (identifier)
+        (integer))
+      (comment)
+      (assignment
+        (identifier)
+        (integer))))
+  (comment)
+  (identifier))

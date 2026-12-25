@@ -6321,7 +6321,7 @@
                 },
                 {
                   "type": "PATTERN",
-                  "value": "\\r?\\n"
+                  "value": "\\r\\n?|\\n"
                 },
                 {
                   "type": "PATTERN",
@@ -6823,7 +6823,7 @@
           },
           {
             "type": "PATTERN",
-            "value": ".*"
+            "value": "[^\\r\\n]*"
           }
         ]
       }
@@ -6841,17 +6841,31 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "STRING",
-                "value": "\r"
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "STRING",
+                    "value": "\r"
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "STRING",
+                        "value": "\n"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "type": "BLANK"
+                "type": "STRING",
+                "value": "\n"
               }
             ]
-          },
-          {
-            "type": "STRING",
-            "value": "\n"
           }
         ]
       }

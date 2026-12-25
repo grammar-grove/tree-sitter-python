@@ -885,7 +885,7 @@ export default grammar({
               /U[a-fA-F\d]{8}/,
               /x[a-fA-F\d]{2}/,
               /\d{1,3}/,
-              /\r?\n/,
+              /\r\n?|\n/,
               /['"abfrntv\\]/,
               /N\{[^}]+\}/,
             ),
@@ -949,9 +949,9 @@ export default grammar({
 
     await: ($) => prec(PREC.await, seq("await", $.primary_expression)),
 
-    comment: (_) => token(seq("#", /.*/)),
+    comment: (_) => token(seq("#", /[^\r\n]*/)),
 
-    line_continuation: (_) => token(seq("\\", optional("\r"), "\n")),
+    line_continuation: (_) => token(seq("\\", choice(seq("\r", optional("\n")), "\n"))),
 
     positional_separator: (_) => "/",
     keyword_separator: (_) => "*",
