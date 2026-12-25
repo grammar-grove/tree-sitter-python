@@ -764,11 +764,11 @@ type(e).__module__ = "notsklearn"
     (identifier)
     (expression_list
       (identifier)
-      (binary_operator
-        (list_splat
+      (list_splat
+        (binary_operator
           (tuple
-            (integer)))
-        (integer))))
+            (integer))
+          (integer)))))
   (assignment
     (identifier)
     (attribute

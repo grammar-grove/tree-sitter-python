@@ -476,6 +476,11 @@ export default grammar({
       field('expression', $.expression),
     ),
 
+    _star_expression: $ => prec(-1, seq(
+      '*',
+      field('expression', $.primary_expression),
+    )),
+
     dictionary_splat: $ => seq(
       '**',
       field('expression', $.expression),
@@ -782,6 +787,7 @@ export default grammar({
       $.conditional_expression,
       $.named_expression,
       $.as_pattern,
+      alias($._star_expression, $.list_splat),
     ),
 
     primary_expression: $ => choice(
@@ -810,7 +816,6 @@ export default grammar({
       $.parenthesized_expression,
       $.generator_expression,
       $.ellipsis,
-      alias($.list_splat_pattern, $.list_splat),
     ),
 
     not_operator: $ => prec(PREC.not, seq(
@@ -967,16 +972,10 @@ export default grammar({
     subscript: $ => prec(PREC.call, seq(
       field('value', $.primary_expression),
       '[',
-      commaSep1(field('subscript', choice(
-        $.expression,
-        $.slice,
-        alias($._string_splat, $.list_splat),
-      ))),
+      commaSep1(field('subscript', choice($.expression, $.slice))),
       optional(','),
       ']',
     )),
-
-    _string_splat: $ => seq('*', choice($.string, $.concatenated_string)),
 
     slice: $ => seq(
       optional($.expression),
