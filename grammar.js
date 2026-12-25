@@ -460,9 +460,10 @@ export default grammar({
 
     decorator: ($) => seq("@", $.expression, $._newline),
 
-    _suite: ($) => choice(alias($._simple_statements, $.block), seq($._indent, $.block), alias($._newline, $.block)),
+    _suite: ($) => choice(alias($._simple_statements, $.block), $.block, alias($._newline, $.block)),
 
-    block: ($) => seq(repeat($._statement), $._dedent),
+    // The indent opens the block, so that comments before the first statement are inside it.
+    block: ($) => seq($._indent, repeat($._statement), $._dedent),
 
     expression_list: ($) =>
       prec.right(seq($.expression, choice(",", seq(repeat1(seq(",", $.expression)), optional(","))))),
