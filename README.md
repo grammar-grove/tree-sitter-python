@@ -1,32 +1,39 @@
-# tree-sitter-python-orchard
+# tree-sitter-python
 
-[![crates][crates]](https://crates.io/crates/tree-sitter-python-orchard)
-[![pypi][pypi]](https://pypi.org/project/tree-sitter-python-orchard)
-[![npm][npm]](https://www.npmjs.com/package/tree-sitter-python-orchard)
+[![CI](https://github.com/grammar-grove/tree-sitter-python/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-python/actions/workflows/ci.yml)
 
-This is a tree-sitter grammar for Python.
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Python, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-### Using it
+## Origin
 
-You can obtain this parser in various formats:
-* as an archive from [the Releases page](/grammar-orchard/tree-sitter-python-orchard/releases), which contains all the generated files (bindings, parser code)
-* as a Rust crate: `cargo add tree-sitter-python-orchard`
-* as a Python package: `pip install tree-sitter-python-orchard`
-* as an NPM package: `npm install tree-sitter-python-orchard`
-* As a Git repository with check-in generated files, via the [GitHub mirror](https://github.com/grammar-orchard/tree-sitter-python-orchard)
+Forked from [tree-sitter/tree-sitter-python](https://github.com/tree-sitter/tree-sitter-python) with its history, and
+carrying the changes of [grammar-orchard's fork](https://codeberg.org/grammar-orchard/tree-sitter-python-orchard), whose
+commits are replayed here with their authors. Upstream changes are merged in by hand; the
+[polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-### Contributing
+## Use
 
-Contributions are welcome, so are co-maintainers.
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
 
-Unlike many grammar repositories, this one does not track generated files.
-After cloning this repository, you'll need to run `tree-sitter generate` to obtain the parser.
-If you want to use it via bindings, you'll also need to run `tree-sitter init`.
+## Develop
 
-### Origin
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
 
-This project was forked from https://github.com/tree-sitter/tree-sitter-python, to [ease the use of and collaboration on this grammar](https://codeberg.org/grammar-orchard#for-contributors).
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
+```
 
-[crates]: https://img.shields.io/crates/v/tree-sitter-python-orchard?logo=rust
-[pypi]: https://img.shields.io/pypi/v/tree-sitter-python-orchard?logo=pypi&logoColor=ffd242
-[npm]: https://img.shields.io/npm/v/tree-sitter-python-orchard?logo=npm
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
+
+## License
+
+[MIT](LICENSE), with the upstream authors' copyright retained. The history before this fork holds `examples/` files
+copied from CPython's test suite, which are under the PSF license; they are not part of the current tree.
