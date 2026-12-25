@@ -54,6 +54,7 @@ export default grammar({
     [$.with_item, $._collection_elements],
     [$.named_expression, $.as_pattern],
     [$.print_statement, $.primary_expression],
+    [$.default_type_parameter, $.primary_expression],
     [$.match_statement, $.primary_expression],
     [$.primary_expression, $.generic_type],
   ],
@@ -451,7 +452,7 @@ export default grammar({
       optional('async'),
       'def',
       field('name', $.identifier),
-      field('type_parameters', optional($.type_parameters)),
+      field('type_parameters', optional(alias($._declaration_type_parameters, $.type_parameters))),
       field('parameters', $.parameters),
       optional(
         seq(
@@ -515,15 +516,19 @@ export default grammar({
     ),
     _type_alias_left_hand_side: $ => seq(
       field('type', choice(
-        $.generic_type,
         $.identifier,
+        alias($._generic_type_alias_name, $.generic_type),
       )),
+    ),
+    _generic_type_alias_name: $ => seq(
+      field('type', $.identifier),
+      field('type_parameters', alias($._declaration_type_parameters, $.type_parameters)),
     ),
 
     class_definition: $ => seq(
       'class',
       field('name', $.identifier),
-      field('type_parameters', optional($.type_parameters)),
+      field('type_parameters', optional(alias($._declaration_type_parameters, $.type_parameters))),
       field('superclasses', optional($.argument_list)),
       ':',
       field('body', $._suite),
@@ -533,6 +538,28 @@ export default grammar({
       commaSep1(field('type_parameter', $.type)),
       optional(','),
       ']',
+    ),
+    _declaration_type_parameters: $ => seq(
+      '[',
+      commaSep1(field('type_parameter', choice($.type, $.default_type_parameter))),
+      optional(','),
+      ']',
+    ),
+    default_type_parameter: $ => choice(
+      seq(
+        field('name', choice($.identifier, $.keyword_identifier)),
+        optional(seq(':', field('bound', $.type))),
+        '=',
+        field('default', $.expression),
+      ),
+      seq(
+        '**', field('name', choice($.identifier, $.keyword_identifier)),
+        '=', field('default', $.expression),
+      ),
+      seq(
+        '*', field('name', choice($.identifier, $.keyword_identifier)),
+        '=', field('default', choice($.expression, $.list_splat)),
+      ),
     ),
 
     parenthesized_list_splat: $ => prec(PREC.parenthesized_list_splat, seq(
