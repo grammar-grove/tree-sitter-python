@@ -967,10 +967,16 @@ export default grammar({
     subscript: $ => prec(PREC.call, seq(
       field('value', $.primary_expression),
       '[',
-      commaSep1(field('subscript', choice($.expression, $.slice))),
+      commaSep1(field('subscript', choice(
+        $.expression,
+        $.slice,
+        alias($._string_splat, $.list_splat),
+      ))),
       optional(','),
       ']',
     )),
+
+    _string_splat: $ => seq('*', choice($.string, $.concatenated_string)),
 
     slice: $ => seq(
       optional($.expression),

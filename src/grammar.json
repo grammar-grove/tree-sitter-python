@@ -4833,6 +4833,15 @@
                     {
                       "type": "SYMBOL",
                       "name": "slice"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_string_splat"
+                      },
+                      "named": true,
+                      "value": "list_splat"
                     }
                   ]
                 }
@@ -4859,6 +4868,15 @@
                           {
                             "type": "SYMBOL",
                             "name": "slice"
+                          },
+                          {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_string_splat"
+                            },
+                            "named": true,
+                            "value": "list_splat"
                           }
                         ]
                       }
@@ -4886,6 +4904,28 @@
           }
         ]
       }
+    },
+    "_string_splat": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "STRING",
+          "value": "*"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "string"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "concatenated_string"
+            }
+          ]
+        }
+      ]
     },
     "slice": {
       "type": "SEQ",
